@@ -8,6 +8,7 @@
 #include <OneButton.h>
 
 #include "mbedtls/md.h"
+#include "wifiDiag.h"
 #include "wManager.h"
 #include "mining.h"
 #include "monitor.h"
@@ -124,6 +125,7 @@ void setup()
 #endif
 
   /******** INIT WIFI ************/
+  wifiDiagBegin(); // before connecting, to catch the first attempt
   init_WifiManager();
 
   /******** CREATE TASK TO PRINT SCREEN *****/
