@@ -16,6 +16,7 @@
 #include "mining.h"
 #include "timeconst.h"
 #include "timezones.h"
+#include "wifiDiag.h"
 
 #include <ArduinoJson.h>
 #include <esp_flash.h>
@@ -236,6 +237,18 @@ static void webServerCallback()
     if (Settings.WebPassword.length() > 0) {
         wm.server->addHandler(new WebAuthHandler());
     }
+    // Plain text wifi diagnostics (behind the auth handler above, which was added first)
+    wm.server->on("/wifidiag", []() {
+        const size_t size = 4096;
+        char* buf = (char*)malloc(size);
+        if (!buf) {
+            wm.server->send(500, "text/plain", "Out of memory");
+            return;
+        }
+        wifiDiagReport(buf, size);
+        wm.server->send(200, "text/plain", buf);
+        free(buf);
+    });
     // Routes that are not offered in the menu stay disabled
     const char* disabledRoutes[] = { "/erase", "/update", "/u", "/exit", "/close" };
     for (const char* route : disabledRoutes) {
@@ -488,6 +501,8 @@ void init_WifiManager()
 int oldStatus = 0;
 
 void wifiManagerProcess() {
+
+    wifiDiagLoop();
 
     wm.process(); // avoid delays() in loop when non-blocking and other long running code
 
